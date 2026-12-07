@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Taxa de Suor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico, calmo, direto — identidade Dr. Anisio Botelho
+   IDEA: a balança antes/depois do treino, lida como um painel de consultório
+   PICTURE: resultado grande (L/h), régua de perda de peso e bloco de sódio
+   COLOUR/TYPE: azul-marinho, azul-claro, azul-acinzentado; Michroma títulos, Manrope textos
+   LAYOUT: entradas e resultado lado a lado; empilha no celular */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FA,#08172C);--card:light-dark(#FFFFFF,#102544);--ink:light-dark(#0B1F3A,#EEF3FA);--soft:light-dark(#4E6E91,#9FB6D1);--navy:#0B1F3A;--sky:#8CC4EE;--line:light-dark(#D9E0EA,#20385C);--warn:#E0A43A;--risk:#D9534F;--ok:#4FA37A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.mi{font-family:Michroma,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff}
+.top .band{padding-bottom:clamp(20px,3vw,36px)}
+.kick{font-size:13px;font-weight:600;letter-spacing:.2em;color:var(--sky);text-transform:uppercase;margin:0 0 14px}
+h1{font-size:clamp(26px,4.4vw,44px);line-height:1.1;margin:0;font-weight:400}
+h1 span{color:var(--sky)}
+.lead{color:#C9D7E8;max-width:62ch;margin:14px 0 0}
+</style>
+<header class="top"><div class="band">
+<p class="kick">Hidratação no endurance</p>
+<h1 class="mi">Calculadora de<br><span>suor e sódio</span></h1>
+<p class="lead">Pese-se antes e depois de um treino longo, anote o que bebeu e descubra quanto líquido e quanto sódio você perde por hora.</p>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:clamp(20px,3vw,32px);border:1px solid var(--line)}
+.card h2{font-size:15px;margin:0 0 18px;font-weight:400;color:var(--soft)}
+.card h2.sep{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.f{display:grid;gap:6px;margin-bottom:16px}
+.f label,.f .lb{font-weight:600;font-size:15px}
+.f small{color:var(--soft);font-size:13px}
+.in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.in:focus-within{border-color:var(--sky);box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 35%,transparent)}
+.in input,.in select{flex:1;font:600 17px Manrope,sans-serif;color:var(--ink);background:transparent;border:0;padding:12px 14px;min-height:48px;outline:none;width:100%}
+.in select{flex:none;width:auto;font-size:15px;color:var(--soft);padding-right:8px;cursor:pointer}
+.in span{padding:0 14px;color:var(--soft);font-size:14px;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:grid;gap:8px}
+.seg label{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--sky);background:color-mix(in srgb,var(--sky) 14%,var(--card))}
+.seg input{accent-color:var(--navy);width:20px;height:20px;margin:2px 0 0;flex:none}
+.seg b{display:block;font-size:15px}
+.seg em{font-style:normal;color:var(--soft);font-size:13px}
+#testBox{display:none;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] button.pri{background:var(--sky);color:var(--navy);border-color:var(--sky)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--sky);color:var(--navy);border-color:var(--sky)}}
+button:focus-visible,.seg label:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.err{color:var(--risk);font-size:14px;min-height:20px;margin:4px 0 0}
+</style>
+<main class="band">
+<div class="grid">
+<form class="card" id="form" novalidate>
+<h2 class="mi">Seus dados do treino</h2>
+<div class="two">
+<div class="f"><label for="pre">Peso antes</label><div class="in"><input id="pre" type="number" inputmode="decimal" step="0.1" min="20" max="250"><span>kg</span></div></div>
+<div class="f"><label for="pos">Peso depois</label><div class="in"><input id="pos" type="number" inputmode="decimal" step="0.1" min="20" max="250"><span>kg</span></div></div>
+</div>
+<div class="f"><label for="liq">Líquido ingerido durante</label><div class="in"><input id="liq" type="number" inputmode="numeric" step="50" min="0"><span>ml</span></div><small>Água, bebida esportiva, gel com água: tudo que bebeu no treino.</small></div>
+<div class="f"><label for="uri">Urina durante o treino</label><div class="in"><input id="uri" type="number" inputmode="numeric" step="50" min="0"><span>ml</span></div><small>Opcional. Se urinou, estime o volume (um copo ≈ 250 ml).</small></div>
+<div class="two">
+<div class="f"><label for="hh">Duração</label><div class="in"><input id="hh" type="number" inputmode="numeric" min="0" max="24" step="1"><span>h</span></div></div>
+<div class="f"><label for="mm" style="visibility:hidden">Minutos</label><div class="in"><input id="mm" type="number" inputmode="numeric" min="0" max="59" step="5" aria-label="Minutos"><span>min</span></div></div>
+</div>
+<div class="f"><label for="clima">Clima do treino</label><div class="in"><select id="clima" style="flex:1;color:var(--ink);font-size:16px"><option>Quente e úmido</option><option>Quente e seco</option><option>Ameno</option><option>Frio</option><option>Piscina / natação</option></select></div><small>Serve para comparar suas medições: a taxa de suor muda com o clima.</small></div>
+
+<h2 class="mi sep">Seu suor é salgado?</h2>
+<div class="seg" role="radiogroup" aria-label="Perfil de sódio no suor">
+<label><input type="radio" name="perfil" value="20"><span><b>Pouco salgado</b><em>Quase não deixa marcas brancas na roupa ou no boné.</em></span></label>
+<label><input type="radio" name="perfil" value="36"><span><b>Normal / não sei</b><em>Usa a média de atletas: cerca de 36 mmol/L.</em></span></label>
+<label><input type="radio" name="perfil" value="55"><span><b>Muito salgado</b><em>Marcas brancas de sal, suor que arde nos olhos, gosto salgado.</em></span></label>
+<label><input type="radio" name="perfil" value="teste"><span><b>Tenho teste de suor</b><em>Digite o valor do seu exame.</em></span></label>
+</div>
+<div class="f" id="testBox"><label for="naTest">Sódio no suor (resultado do teste)</label><div class="in"><input id="naTest" type="number" inputmode="decimal" min="5" step="1"><select id="naUnit" aria-label="Unidade"><option value="mmol">mmol/L</option><option value="mg">mg/L</option></select></div></div>
+
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);margin:8px 0 4px;cursor:pointer"><input type="checkbox" id="consent" style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--navy)"><span>Autorizo o envio anônimo desta medição ao Dr. Anisio Botelho, para fins educativos e de pesquisa (LGPD).</span></label>
+<p class="err" id="err" role="alert"></p>
+<div class="btns"><button type="button" class="pri" id="save">Salvar medição</button><button type="button" id="copy">Copiar resultado</button><button type="button" id="reset">Limpar</button></div>
+<small style="display:block;margin-top:12px;color:var(--soft);font-size:13px">Pese-se com pouca roupa, seco, na mesma balança.</small>
+</form>
+
+<style>
+.res .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+.res .big b{font-family:Michroma,sans-serif;font-weight:400;font-size:clamp(44px,8vw,76px);line-height:1;color:var(--ink)}
+.res .big span{font-size:18px;color:var(--soft);font-weight:600}
+.sub{color:var(--soft);margin:0 0 22px}
+.meter{margin:8px 0 6px}
+.bar{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,var(--ok) 0 33.3%,var(--warn) 33.3% 50%,var(--risk) 50% 100%)}
+.pin{position:absolute;top:-7px;width:4px;height:30px;border-radius:3px;background:var(--ink);transform:translateX(-50%);transition:left .4s ease;box-shadow:0 0 0 2px var(--card)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:6px}
+.ticks i{font-style:normal;width:0;white-space:nowrap;display:flex;justify-content:center}
+.ticks i:first-child{justify-content:flex-start}.ticks i:last-child{justify-content:flex-end}
+.verdict{border-radius:16px;padding:16px 18px;margin:18px 0;font-weight:500}
+.verdict strong{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:14px;text-transform:uppercase;margin-bottom:4px}
+.v-ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.v-warn{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.v-risk{background:color-mix(in srgb,var(--risk) 16%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:420px){.stats{grid-template-columns:minmax(0,1fr)}}
+.st{background:var(--bg);border-radius:14px;padding:14px 16px}
+.st p{margin:0;font-size:13px;color:var(--soft);font-weight:600}
+.st b{display:block;font-size:22px;font-weight:700;white-space:nowrap;margin-top:2px}
+.st small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.na{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.na h3{font-family:Michroma,sans-serif;font-weight:400;font-size:15px;text-transform:uppercase;margin:0 0 14px;color:var(--soft)}
+.na .hero{background:var(--navy);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:12px}
+.na .hero p{margin:0;color:var(--sky);font-size:13px;font-weight:600}
+.na .hero b{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:6px 0 4px}
+.na .hero small{color:#C9D7E8;font-size:14px}
+.cover{margin:14px 0 4px}
+.cover .track{height:12px;border-radius:99px;background:var(--bg);overflow:hidden}
+.cover .fill{height:100%;width:0;background:var(--sky);transition:width .4s ease}
+.cover p{font-size:14px;color:var(--soft);margin:6px 0 0}
+.note{font-size:14px;color:var(--soft);margin:12px 0 0}
+</style>
+<section class="card res" aria-live="polite">
+<h2 class="mi">Sua taxa de suor</h2>
+<div class="big"><b id="rate">–</b><span>litros por hora</span></div>
+<p class="sub" id="rateml">Preencha os dados ao lado.</p>
+
+<p style="margin:0;font-weight:600">Perda de peso no treino: <span id="pct">–</span></p>
+<div class="meter"><div class="bar"><div class="pin" id="pin" style="left:0%"></div></div>
+<div class="ticks"><i>0%</i><i>2%</i><i>3%</i><i>6%</i></div></div>
+
+<div class="verdict v-ok" id="verdict"><strong>Aguardando dados</strong>Informe peso antes, peso depois e duração.</div>
+
+<div class="stats">
+<div class="st"><p>Suor total no treino</p><b id="tot">–</b><small>peso perdido + o que bebeu − urina</small></div>
+<div class="st"><p>Peso perdido</p><b id="kg">–</b><small>diferença na balança</small></div>
+<div class="st"><p>Beber por hora, no próximo treino</p><b id="aim">–</b><small id="aimNote">para ficar abaixo de 2% de perda, sem passar da taxa de suor</small></div>
+<div class="st"><p>Repor depois</p><b id="rep">–</b><small>cerca de 1,5 L por kg perdido, aos poucos, junto com sódio</small></div>
+</div>
+
+<div class="na">
+<h3>Sódio no suor</h3>
+<div class="hero"><p>Sódio perdido por hora (estimativa)</p><b id="naH">–</b><small id="naTot">–</small></div>
+<div class="stats">
+<div class="st"><p>Sódio na bebida, por hora</p><b id="naDrink">–</b><small>bebendo o volume sugerido de uma bebida esportiva padrão (460–690 mg de sódio por litro)</small></div>
+<div class="st"><p>Equivale em sal de cozinha</p><b id="salt">–</b><small>sal perdido no treino todo (1 g de sal tem cerca de 390 mg de sódio)</small></div>
+</div>
+<div class="cover"><div class="track"><div class="fill" id="covFill"></div></div><p id="covTxt">–</p></div>
+<p class="note" id="naMsg">Não é preciso repor todo o sódio perdido durante o treino. A quantidade certa para você deve ser ajustada com um profissional.</p>
+</div>
+</section>
+</div>
+</main>
+
+<style>
+.hist{margin-top:0}
+.hist table{width:100%;border-collapse:collapse;font-size:15px}
+.hist th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.hist td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.hist td.n,.hist th.n{text-align:right}
+.hist .x{min-height:36px;padding:0 10px;font-size:13px}
+.empty{color:var(--soft);margin:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}}
+</style>
+<section class="band hist" style="padding-top:0">
+<div class="card">
+<h2 class="mi">Suas medições salvas</h2>
+<div id="hist"><p class="empty">Nenhuma medição salva ainda. Meça em climas diferentes e compare aqui. Fica salvo só neste aparelho.</p></div>
+</div>
+</section>
+
+<style>
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.info{grid-template-columns:minmax(0,1fr)}}
+.info div{border-top:2px solid var(--sky);padding-top:14px}
+.info h3{font-size:16px;margin:0 0 6px}
+.info p{margin:0;color:var(--soft);font-size:15px}
+.refs{font-size:13px;color:var(--soft);margin:28px 0 0;padding-left:18px;max-width:90ch}
+.refs li{margin-bottom:4px}
+.disc{font-size:13px;color:var(--soft);margin:16px 0 0;max-width:80ch;font-weight:600}
+</style>
+<section class="band" style="padding-top:0">
+<div class="info">
+<div><h3>Como medir</h3><p>Escolha um treino de 1 hora ou mais, no clima em que você costuma treinar ou competir. Repita em dias quentes e frios: a taxa muda bastante.</p></div>
+<div><h3>A conta</h3><p>Taxa de suor = (peso antes − peso depois + líquido ingerido − urina) ÷ horas. Sódio perdido = litros de suor × sódio no suor (1 mmol = 23 mg).</p></div>
+<div><h3>Ganhou peso?</h3><p>Terminar mais pesado indica que bebeu mais do que suou. Beber demais também é perigoso, pois pode baixar o sódio no sangue.</p></div>
+</div>
+<ol class="refs">
+<li>Sawka MN, et al. ACSM position stand: Exercise and fluid replacement. Med Sci Sports Exerc. 2007;39(2):377-90.</li>
+<li>Baker LB, et al. Normative data for regional sweat sodium concentration and whole-body sweating rate in athletes. J Sports Sci. 2016;34(4):358-68.</li>
+<li>Baker LB, et al. Normative data for sweating rate, sweat sodium concentration, and sweat sodium loss in athletes: an update and analysis by sport. J Sports Sci. 2019;37(20):2356-66.</li>
+<li>McCubbin AJ, et al. Sports Dietitians Australia position statement: nutrition for exercise in hot environments. Int J Sport Nutr Exerc Metab. 2020;30(1):83-98.</li>
+</ol>
+<p class="disc">Estimativa baseada em médias populacionais: o sódio no suor varia muito entre pessoas. Conteúdo de caráter informativo e educativo. Não substitui a avaliação médica individual.</p>
+</section>
+
+<style>
+.foot{border-top:1px solid var(--line);text-align:center;padding:28px 16px 40px}
+.foot .n{font-family:Michroma,sans-serif;font-size:clamp(18px,3vw,24px);margin:0}
+.foot .t{font-size:13px;letter-spacing:.35em;color:var(--soft);margin:8px 0 0;text-transform:uppercase}
+</style>
+<footer class="foot"><p class="n">DR. ANISIO BOTELHO</p><p class="t">Saúde • Movimento • Performance</p></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['pre','pos','liq','uri','hh','mm','clima','naTest','naUnit'];
+const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const int=n=>Math.round(n).toLocaleString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+try{localStorage.removeItem('taxaSuor2')}catch(e){}
+document.querySelector('input[name=perfil][value="36"]').checked=true;
+let text='',last=null;
+const perfilNome={'20':'pouco salgado','36':'normal','55':'muito salgado','teste':'teste de suor'};
+function calc(){
+  const v={};['pre','pos','liq','uri','hh','mm','naTest'].forEach(k=>{v[k]=parseFloat(String($(k).value).replace(',','.'))});
+  const perfil=document.querySelector('input[name=perfil]:checked').value;
+  $('testBox').style.display=perfil==='teste'?'grid':'none';
+  const h=(v.hh||0)+(v.mm||0)/60, liq=(v.liq||0)/1000, uri=(v.uri||0)/1000;
+  const err=$('err');err.textContent='';
+  if(!(v.pre>0)||!(v.pos>0)||!(h>0)){clear();return}
+  if(Math.abs(v.pre-v.pos)>v.pre*0.12)err.textContent='Diferença de peso muito grande: confira os valores.';
+  const kg=v.pre-v.pos, sweat=kg+liq-uri, rate=Math.max(sweat,0)/h, pct=kg/v.pre*100;
+  if(sweat<0)err.textContent='O resultado ficou negativo: confira líquido e urina.';
+  $('rate').textContent=fmt(rate,2);
+  $('rateml').textContent='≈ '+int(rate*1000)+' ml de suor por hora. Média de atletas de endurance: cerca de 1,3 L/h.';
+  $('pct').textContent=(pct<0?'ganho de ':'')+fmt(Math.abs(pct))+'%';
+  const p=Math.max(0,Math.min(pct,6));
+  $('pin').style.left=(p<=2?p/2*33.3:p<=3?33.3+(p-2)*16.7:50+(p-3)/3*50)+'%';
+  $('tot').textContent=fmt(Math.max(sweat,0),2)+' L';
+  $('kg').textContent=(kg<0?'+':'')+fmt(Math.abs(kg),1)+' kg';
+  let aim=Math.max(0,Math.min(rate,(Math.max(sweat,0)-0.02*v.pre)/h));
+  if(pct<0)aim=Math.max(0,liq/h-(-kg)/h);
+  const aimR=Math.round(aim*1000/50)*50;
+  $('aim').textContent=aimR<50?(pct<0?'Beber menos':'Manter o atual'):'≈ '+aimR+' ml/h';
+  $('aimNote').textContent=pct<0?'para não terminar mais pesado: beba menos do que bebeu hoje':'para ficar abaixo de 2% de perda'+(aimR>=250?` (≈ ${fmt(aimR/500,1)} garrafinha de 500 ml por hora)`:'')+', sem passar da taxa de suor';
+  $('rep').textContent=kg>0?'≈ '+fmt(kg*1.5,1)+' L':'Não precisa';
+  // sódio
+  let mmol=perfil==='teste'?(v.naTest>0?($('naUnit').value==='mg'?v.naTest/23:v.naTest):NaN):+perfil;
+  if(perfil==='teste'&&!(mmol>0)){naClear('Digite o valor do seu teste de suor.')}
+  else{
+    const mgL=mmol*23, naHr=rate*mgL, naTot=Math.max(sweat,0)*mgL;
+    $('naH').textContent='≈ '+int(naHr)+' mg/h';
+    $('naTot').textContent=`${int(naTot)} mg no treino todo · suor com ~${int(mgL)} mg/L (${fmt(mmol,0)} mmol/L, ${perfilNome[perfil]})`;
+    const drinkLo=(aimR/1000)*460, drinkHi=(aimR/1000)*690;
+    $('naDrink').textContent=aimR<50?'–':`${int(drinkLo)}–${int(drinkHi)} mg`;
+    $('salt').textContent='≈ '+fmt(naTot/390,1)+' g';
+    const cov=naHr>0?Math.min(100,(drinkLo+drinkHi)/2/naHr*100):0;
+    $('covFill').style.width=cov+'%';
+    $('covTxt').textContent=aimR<50?'Sem volume de bebida sugerido para calcular a cobertura.':`A bebida esportiva cobriria cerca de ${int(cov)}% do sódio que você perde por hora.`;
+    let msg='Não é preciso repor todo o sódio perdido durante o treino. A quantidade certa para você deve ser ajustada com um profissional.';
+    if(pct<0)msg='Você bebeu mais do que suou. Nessa situação, beber só água aumenta o risco de baixar o sódio no sangue: reduza o volume e procure orientação.';
+    else if(naHr>=1000&&h>=2)msg='Perda alta de sódio em treino longo. Uma bebida esportiva comum pode não ser suficiente: vale ajustar uma fonte extra de sódio com um profissional.';
+    else if(h<1)msg='Em treinos de menos de 1 hora, a alimentação do dia a dia costuma repor o sódio perdido.';
+    $('naMsg').textContent=msg;
+    last={d:new Date().toLocaleDateString('pt-BR'),clima:$('clima').value,dur:`${v.hh||0}h${String(v.mm||0).padStart(2,'0')}`,rate,pct,naHr,
+      pre:v.pre,pos:v.pos,liq:v.liq||0,uri:v.uri||0,horas:+h.toFixed(2),perfil:perfilNome[perfil],mmol:+mmol.toFixed(1)};
+  }
+  const vd=$('verdict');let cls,tt,tx;
+  if(pct<0){cls='v-risk';tt='Bebeu mais do que suou';tx='Você terminou mais pesado. Beber em excesso pode baixar o sódio no sangue: reduza o volume e converse com seu médico.'}
+  else if(pct<2){cls='v-ok';tt='Hidratação adequada';tx='Perda abaixo de 2% do peso. Sua estratégia está funcionando para este treino e este clima.'}
+  else if(pct<3){cls='v-warn';tt='Desempenho já prejudicado';tx='Perda entre 2% e 3%: o rendimento cai e o treino parece mais pesado. Vale beber um pouco mais durante.'}
+  else{cls='v-risk';tt='Risco aumentado pelo calor';tx='Perda acima de 3%: o corpo tem mais dificuldade para controlar a temperatura. Ajuste a hidratação com um profissional.'}
+  vd.className='verdict '+cls;vd.replaceChildren();const s=document.createElement('strong');s.textContent=tt;vd.append(s,document.createTextNode(tx));
+  text=`Taxa de suor: ${fmt(rate,2)} L/h (${$('clima').value})\nPerda de peso: ${$('pct').textContent} (${$('kg').textContent})\nSuor total: ${$('tot').textContent} em ${v.hh||0}h${String(v.mm||0).padStart(2,'0')}\nBeber por hora no próximo treino: ${$('aim').textContent}\nRepor depois: ${$('rep').textContent}\nSódio perdido: ${$('naH').textContent} (${$('salt').textContent} de sal no treino)\n${tt}\n\nDr. Anisio Botelho | Médico | CRM-MT 9106`;
+}
+function naClear(m){['naH','naDrink','salt'].forEach(k=>$(k).textContent='–');$('naTot').textContent=m;$('covFill').style.width='0';$('covTxt').textContent='–';last=null}
+function clear(){['rate','pct','tot','kg','aim','rep'].forEach(k=>$(k).textContent='–');naClear('Preencha os dados do treino.');$('rateml').textContent='Preencha os dados ao lado.';$('pin').style.left='0%';const vd=$('verdict');vd.className='verdict v-ok';vd.innerHTML='<strong>Aguardando dados</strong>Informe peso antes, peso depois e duração.';text=''}
+let hist=load('taxaSuorHist')||[];
+function drawHist(){
+  if(!hist.length){$('hist').innerHTML='<p class="empty">Nenhuma medição salva ainda. Meça em climas diferentes e compare aqui. Fica salvo só neste aparelho.</p>';return}
+  $('hist').innerHTML=`<table class="stack"><thead><tr><th>Data</th><th>Clima</th><th>Duração</th><th class="n">Suor</th><th class="n">Perda</th><th class="n">Sódio</th><th></th></tr></thead><tbody>${hist.map((r,i)=>`<tr><td data-l="Data">${esc(r.d)}</td><td data-l="Clima">${esc(r.clima)}</td><td data-l="Duração">${esc(r.dur)}</td><td class="n" data-l="Suor">${fmt(+r.rate,2)} L/h</td><td class="n" data-l="Perda">${fmt(+r.pct,1)}%</td><td class="n" data-l="Sódio">${int(+r.naHr)} mg/h</td><td data-l=""><button type="button" class="x" data-i="${i}" aria-label="Apagar medição">Apagar</button></td></tr>`).join('')}</tbody></table>`;
+}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;hist.splice(+b.dataset.i,1);store('taxaSuorHist',hist);drawHist()});
+const flash=(b,t,o)=>{b.textContent=t;setTimeout(()=>b.textContent=o,1500)};
+// Cole aqui a URL do App da Web do Google Apps Script (termina em /exec)
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzzOZ-43VTlPLSYHkbMYVe65Yv5Mur0UX9GhXiUA4q5u1CFsxnfRIfw5pZXpn2ZVqsyLw/exec';
+function enviarPlanilha(r){
+  if(!SHEET_URL||!$('consent').checked)return;
+  const dados={data:new Date().toISOString(),clima:r.clima,duracao_h:r.horas,peso_antes:r.pre,peso_depois:r.pos,
+    liquido_ml:r.liq,urina_ml:r.uri,taxa_suor_lh:+r.rate.toFixed(2),perda_pct:+r.pct.toFixed(2),
+    perfil_sodio:r.perfil,sodio_mmol:r.mmol,sodio_mg_h:Math.round(r.naHr)};
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados)}).catch(()=>{});
+}
+$('save').addEventListener('click',()=>{if(!last)return flash($('save'),'Preencha os dados','Salvar medição');enviarPlanilha(last);hist.unshift({d:last.d,clima:last.clima,dur:last.dur,rate:last.rate,pct:last.pct,naHr:last.naHr});hist=hist.slice(0,30);store('taxaSuorHist',hist);drawHist();flash($('save'),'Salvo','Salvar medição')});
+document.querySelectorAll('#form input,#form select').forEach(el=>el.addEventListener('input',calc));
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{['pre','pos','liq','uri','hh','mm','naTest'].forEach(k=>$(k).value='');calc();$('pre').focus()});
+$('copy').addEventListener('click',async()=>{const b=$('copy');if(!text)return flash(b,'Preencha os dados','Copiar resultado');try{await navigator.clipboard.writeText(text);flash(b,'Copiado','Copiar resultado')}catch(e){flash(b,'Não foi possível copiar','Copiar resultado')}});
+calc();drawHist();
+}
+</script>
+</body>
+</html>
